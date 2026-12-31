@@ -1,3 +1,5 @@
+import os
+os.makedirs("data", exist_ok=True)
 from datasets import load_dataset
 
 ds = load_dataset("Helsinki-NLP/opus-100", "en-ur")
