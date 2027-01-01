@@ -1,25 +1,59 @@
-# Assignment 1: BPE tokenizer and Mini-GPT
+# 🤖 Mini-GPT Urdu-English
 
-## Run
-    pip install -r requirements.txt
-    python get_data.py     # downloads Helsinki-NLP/opus-100 (en-ur) into data/
-    rm -rf tokenizer.json runs   # train from scratch
-    bash run_all.sh        # GPU needed, about 70 minutes on a Colab T4
+A small GPT-2-style language model built **from scratch** in PyTorch, with its own **byte-level BPE tokenizer**, trained on English and Urdu text 🇬🇧 🇵🇰
 
-Or open assignment1.ipynb in Colab. Report: Report_68485.pdf. Seeds: 0, 1, 2.
+## ✨ Features
+- 🔤 BPE tokenizer written from scratch (2,000 tokens)
+- 🧠 Causal self-attention and pre-norm Transformer blocks
+- 📦 5,283,840 parameters (6 layers, 8 heads, embedding size 256, context 128)
+- 🧪 Tests for tokenizer round-trips, attention and causality
+- 🔬 Ablation: learned vs sinusoidal position embeddings
 
-Delete tokenizer.json and runs/ if the corpus changes.
-Outputs: runs/*/final.pt, log.csv, samples.md, loss.png.
+## 📊 Results
 
-## Parameter count (V=2000, T=128, d=256, L=6, 8 heads, bias on, tied output head)
-| Component | Formula | Count |
+### Tokenizer (tokens per test sentence)
+| Tokenizer | 🇬🇧 English | 🇵🇰 Urdu | Urdu : English |
+|---|---|---|---|
+| Ours (2k) | 34.17 | 34.15 | **1.00** |
+| GPT-2 | 23.01 | 119.00 | 5.17 |
+
+### Position embeddings (validation perplexity, lower is better)
+| Type | Mean of 3 seeds | Range |
 |---|---|---|
-| Token embedding | V·d | 512,000 |
-| Position embedding (learned) | T·d | 32,768 |
-| Attention | L·((3d²+3d)+(d²+d)) | 1,579,008 |
-| Feed-forward | L·((4d²+4d)+(4d²+d)) | 3,153,408 |
-| Block LayerNorms | L·2·2d | 6,144 |
-| Final LayerNorm | 2d | 512 |
-| **Total** | | **5,283,840** |
+| 🏆 Learned | **15.75** | 15.73 – 15.78 |
+| Sinusoidal (unscaled) | 112.89 | 111.14 – 115.30 |
 
-Sinusoidal positions have no trained parameters: 5,251,072.
+### 📉 Loss curve
+![Loss curve](github_repo/loss.png)
+
+## 🚀 How to run
+A GPU is needed (about 70 minutes on a Colab T4).
+
+```bash
+git clone https://github.com/Shahroz-Ai/Mini-GPT-Urdu-English.git
+cd Mini-GPT-Urdu-English/github_repo
+pip install -r requirements.txt
+python get_data.py
+rm -rf tokenizer.json runs
+bash run_all.sh
+```
+
+## 📁 Project structure (inside `github_repo/`)
+| Path | What it does |
+|---|---|
+| `llm/` | 🧠 Tokenizer and model |
+| `tests/` | 🧪 Unit tests |
+| `train.py` | 🏋️ Training |
+| `generate.py` | ✍️ Text generation |
+| `compare.py` | ⚖️ Tokenizer comparison |
+| `runs/` | 📈 Logs and final checkpoint |
+| `Report_68485.pdf` | 📄 Full report |
+
+## 📚 Data
+[Helsinki-NLP/opus-100](https://huggingface.co/datasets/Helsinki-NLP/opus-100) (English–Urdu): 50,000 training pairs and 2,000 test pairs. Seeds: 0, 1, 2.
+
+## 🤝 AI use
+Claude (Anthropic) wrote the initial code, report and README. Training was run by me in Google Colab.
+
+## 👤 Author
+**Muhammad Shahroz Alam** (68485)
